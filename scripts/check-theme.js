@@ -17,7 +17,10 @@ async (page) => {
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 844 });
       for (const [theme, label] of [['dark', '黑暗模式'], ['light', '白天模式']]) {
-        await button(label).click();
+        const bounds = await button(label).boundingBox();
+        const position = { x: 9, y: 12 };
+        const origin = { x: bounds.x + position.x, y: bounds.y + position.y };
+        await button(label).click({ position });
         await page.waitForFunction(() => {
           const wave = document.getAnimations().find(a => a.animationName === 'theme-wave');
           if (!wave) return false;
@@ -25,7 +28,7 @@ async (page) => {
           return true;
         }, null, { timeout: 3000 });
 
-        const frames = await page.evaluate(async () => {
+        const frames = await page.evaluate(async (origin) => {
           const wave = document.getAnimations().find(a => a.animationName === 'theme-wave');
           const read = pseudo => getComputedStyle(document.documentElement, pseudo);
           const radii = [];
@@ -33,24 +36,42 @@ async (page) => {
             wave.currentTime = t * wave.effect.getTiming().duration;
             const current = read('::view-transition-new(root)');
             const previous = read('::view-transition-old(root)');
-            const match = /^circle\(([\d.]+)% at 0px 0px\)$/.exec(current.clipPath);
-            if (!match || previous.opacity !== '1' || current.opacity !== '1') {
-              throw new Error('Expected two opaque snapshots with a top-left circular clip');
+            const match = /^circle\(([\d.]+)px at ([\d.]+)px ([\d.]+)px\)$/.exec(current.clipPath);
+            if (!match || previous.opacity !== '1' || current.opacity !== '1' ||
+                Math.abs(Number(match[2]) - origin.x) > 1 || Math.abs(Number(match[3]) - origin.y) > 1) {
+              throw new Error('Expected two opaque snapshots with a circular clip at the click position');
             }
             radii.push(Number(match[1]));
           }
           wave.play();
-          return radii;
-        });
-        check(frames[0] === 0 && frames[3] >= Math.SQRT2 * 100 &&
-          frames.every((r, i) => !i || r > frames[i-1]), 'Incorrect reveal radius');
+          const required = Math.hypot(Math.max(origin.x, innerWidth - origin.x),
+            Math.max(origin.y, innerHeight - origin.y));
+          return { radii, required };
+        }, origin);
+        check(frames.radii[0] === 0 && frames.radii[3] >= frames.required &&
+          frames.radii.every((r, i) => !i || r > frames.radii[i-1]), 'Incorrect reveal radius');
         await page.waitForFunction(() => !document.getAnimations().some(a => a.animationName === 'theme-wave'));
+        check(await page.evaluate(() => !document.documentElement.hasAttribute('data-theme-transition')),
+          'Illustration stayed paused after the wave');
         check(await button(label).getAttribute('aria-pressed') === 'true', 'Wrong selected button');
         await page.reload();
         check(await page.locator('html').getAttribute('data-theme') === theme, 'Theme lost on reload');
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow');
       }
     }
+    await button('黑暗模式').press('Enter');
+    await page.waitForFunction(() => document.getAnimations().some(a => a.animationName === 'theme-wave'));
+    const keyboardOrigin = await button('黑暗模式').evaluate(element => {
+      const bounds = element.getBoundingClientRect();
+      const style = document.documentElement.style;
+      return Math.abs(parseFloat(style.getPropertyValue('--theme-origin-x')) - bounds.left - bounds.width / 2) < 1 &&
+        Math.abs(parseFloat(style.getPropertyValue('--theme-origin-y')) - bounds.top - bounds.height / 2) < 1;
+    });
+    check(keyboardOrigin, 'Keyboard wave did not start at the button center');
+    await page.waitForFunction(() => !document.getAnimations().some(a => a.animationName === 'theme-wave'));
+    await button('白天模式').press('Space');
+    await page.waitForFunction(() => document.documentElement.dataset.theme === 'light' &&
+      !document.getAnimations().some(a => a.animationName === 'theme-wave'));
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await button('黑暗模式').press('Enter');
     check(await page.evaluate(() => document.documentElement.dataset.theme === 'dark' &&
@@ -122,7 +143,7 @@ async (page) => {
         await context.close();
       }
     }
-    return 'Passed: both wave directions, desktop and mobile, persistence, keyboard, reduced motion, cross-tab sync and restricted storage';
+    return 'Passed: click-position waves in both directions, full viewport coverage, desktop and mobile, persistence, keyboard origin, reduced motion, cross-tab sync and restricted storage';
   } finally {
     await page.evaluate(value => value === null
       ? localStorage.removeItem('feichuan-theme')

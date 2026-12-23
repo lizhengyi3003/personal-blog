@@ -45,7 +45,7 @@ import { Moon, Sun } from 'lucide-astro';
       refresh();
     }
 
-    function select(theme) {
+    function select(theme, event) {
       preference = theme;
       try { localStorage.setItem(key, theme); } catch {}
       if (theme === target) return;
@@ -54,17 +54,33 @@ import { Moon, Sun } from 'lucide-astro';
       // A second click supersedes the pending snapshot. Both callbacks use the latest target.
       transition?.skipTransition();
       if (reduced.matches || !document.startViewTransition) {
+        transition = undefined;
+        delete root.dataset.themeTransition;
         paint();
         return;
       }
+
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const x = event.detail === 0 ? bounds.left + bounds.width / 2 : event.clientX;
+      const y = event.detail === 0 ? bounds.top + bounds.height / 2 : event.clientY;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      root.style.setProperty('--theme-origin-x', `${x}px`);
+      root.style.setProperty('--theme-origin-y', `${y}px`);
+      root.style.setProperty('--theme-radius', `${radius + 1}px`);
+      root.dataset.themeTransition = '';
       try {
         const wave = document.startViewTransition(paint);
         transition = wave;
         wave.ready.catch(() => {}); // A resize or a rapid click can skip the animation.
         wave.finished.finally(() => {
-          if (transition === wave) transition = undefined;
+          if (transition === wave) {
+            transition = undefined;
+            delete root.dataset.themeTransition;
+          }
         });
       } catch {
+        transition = undefined;
+        delete root.dataset.themeTransition;
         paint();
       }
     }
@@ -72,7 +88,7 @@ import { Moon, Sun } from 'lucide-astro';
     readPreference();
     controls.hidden = false;
     for (const button of buttons) {
-      button.addEventListener('click', () => select(button.dataset.themeToggle));
+      button.addEventListener('click', event => select(button.dataset.themeToggle, event));
     }
     system.addEventListener('change', refresh);
     window.addEventListener('storage', (event) => {
@@ -126,7 +142,7 @@ import { Moon, Sun } from 'lucide-astro';
   }
 
   /* The two layers contain the entire page, including type and artwork.
-     Keep the old one opaque and reveal the new one from the viewport origin. */
+     Keep the old one opaque and reveal the new one from the activation point. */
   ::view-transition { pointer-events: none; }
   ::view-transition-group(root),
   ::view-transition-old(root),
@@ -144,9 +160,8 @@ import { Moon, Sun } from 'lucide-astro';
     }
   }
 
-  /* Circle percentages are relative to the normalized diagonal. */
   @keyframes theme-wave {
-    from { clip-path: circle(0% at 0 0); }
-    to   { clip-path: circle(142% at 0 0); }
+    from { clip-path: circle(0px at var(--theme-origin-x) var(--theme-origin-y)); }
+    to   { clip-path: circle(var(--theme-radius) at var(--theme-origin-x) var(--theme-origin-y)); }
   }
 </style>

@@ -26,7 +26,9 @@ npm run preview -- --host 127.0.0.1 --port 4366
 
 ## 明暗主题
 
-[共用布局](src/layouts/Base.astro) 在页面绘制前读取 `feichuan-theme`，首次访问使用系统配色。[切换按钮](src/components/ThemeToggle.astro) 使用 View Transitions 保留旧画面，从左上角揭开完整的新画面。启用减少动态效果或浏览器不支持该 API 时直接换色。
+[共用布局](src/layouts/Base.astro) 在页面绘制前读取 `feichuan-theme`，首次访问使用系统配色。[切换按钮](src/components/ThemeToggle.astro) 使用 View Transitions 保留旧画面，从点击或触摸的位置揭开完整的新画面，键盘操作时从按钮中心展开。启用减少动态效果或浏览器不支持该 API 时直接换色。
+
+[飞船插画](src/components/Airship.astro) 包含缓慢漂浮、螺旋桨转动、轨道光点、云层和昼夜细节的 CSS 动画。主题波纹期间暂时保持插画姿态，切换结束后接着播放。启用减少动态效果时显示静态插画。
 
 在本地预览运行期间，另开终端执行以下检查。需要已安装的 Chrome。
 
