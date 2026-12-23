@@ -1,18 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 const projects = [
-  { n:'01', title:'Feichuan Toolbox', type:'WEB APPLICATION', desc:'面向日常工作流的轻量工具集合，专注于实用、清晰与快速。', tags:['TypeScript','Cloudflare'], link:'https://feichuan.ltd' },
-  { n:'02', title:'Personal Blog', type:'OPEN SOURCE · 2026', desc:'记录构建过程、技术实践与值得留下的想法。', tags:['Astro','Markdown'], link:'/blog/' },
-  { n:'03', title:'Experiments', type:'ONGOING', desc:'一些关于 Web、自动化与 AI 的小型实验。', tags:['Web','AI'], link:'https://github.com' }
+  { n:'01', title:'FeiChuan Toolbox', type:'WINDOWS 11 · C#', desc:'桌面工具箱，包含启动管理、兼容热点与 Kumiryo 配置迁移。', tags:['WinUI 3','C#'], link:'https://github.com/lizhengyi3003/FeiChuan-Toolbox' },
+  { n:'02', title:'DSH Plugin Market', type:'WEB APPLICATION', desc:'插件检索、版本详情、来源同步与管理能力，前后端分离维护。', tags:['Vue','FastAPI'], link:'https://github.com/lizhengyi3003/dsh-market-frontend' },
+  { n:'03', title:'Linlang Vision', type:'COMPUTER VISION', desc:'视觉识别、档案检索、分析助手与管理界面组成的应用系统。', tags:['Vue','Python'], link:'https://github.com/lizhengyi3003/linlang-vision-frontend' }
 ];
 ---
 <Base>
-<header class="nav wrap"><a class="brand" href="/">FC<span>.</span></a><nav><a href="/#work">项目</a><a href="/blog/">随笔</a><a href="/#about">关于</a><a class="nav-contact" href="mailto:hello@feichuan.ltd">联系 ↗</a></nav></header>
+<header class="nav wrap"><a class="brand" href="/">FC<span>.</span></a><nav><a href="/#work">项目</a><a href="/blog/">随笔</a><a href="/#about">关于</a><a class="nav-contact" href="https://github.com/lizhengyi3003">GitHub ↗</a></nav></header>
 <main>
 <section class="hero wrap"><p class="eyebrow"><span class="dot"></span> INDEPENDENT DEVELOPER · 目前持续构建中</p><h1>你好，我是飞船。<br/><span>把想法做成</span><br/>真实的东西。</h1><div class="hero-bottom"><p>关注 Web、开发者工具与 AI。<br/>这里放项目，也放一路上的思考。</p><a class="round-link" href="#work" aria-label="查看项目">↓</a></div><div class="hero-index">个人主页 / 2026</div></section>
 <section id="work" class="section wrap"><div class="section-head"><div><p class="eyebrow">SELECTED WORK</p><h2>做过的事情<span class="muted">，持续增加。</span></h2></div><span class="count">01 — 03</span></div><div class="projects">{projects.map(p=><a class="project" href={p.link}><span class="project-num">{p.n}</span><div class="project-main"><div class="project-meta">{p.type}<span>↗</span></div><h3>{p.title}</h3><p>{p.desc}</p><div class="tags">{p.tags.map(t=><span>{t}</span>)}</div></div><span class="project-arrow">↗</span></a>)}</div></section>
 <section id="about" class="about"><div class="wrap about-inner"><p class="eyebrow">A LITTLE ABOUT ME</p><div><h2>保持好奇，<br/>保持动手。</h2><p class="about-copy">我喜欢把复杂问题拆解成简单、可靠的工具，也相信好的作品来自持续迭代。这个网站是我的个人角落，记录正在做的事和逐渐形成的想法。</p><a class="text-link" href="https://github.com">更多代码在 GitHub <span>↗</span></a></div><div class="about-aside"><span>现在关注</span><p>Web 开发<br/>开发者体验<br/>AI 与自动化</p></div></div></section>
 <section class="section wrap writing"><div class="section-head"><div><p class="eyebrow">NOTES & IDEAS</p><h2>最近写了什么<span class="muted">？</span></h2></div><a class="text-link" href="/blog/">全部文章 ↗</a></div><a class="post-row" href="/blog/starting-this-blog/"><span>2026.12.23</span><strong>从一个空目录开始，搭建自己的博客</strong><span class="post-arrow">↗</span></a></section>
-<section class="contact wrap"><p class="eyebrow">HAVE SOMETHING IN MIND?</p><h2>一起做点<br/><span>有意思的事。</span></h2><a class="contact-link" href="mailto:hello@feichuan.ltd">hello@feichuan.ltd <span>↗</span></a></section>
+<section class="contact wrap"><p class="eyebrow">FIND ME ONLINE</p><h2>代码与记录，<br/><span>都在这里。</span></h2><a class="contact-link" href="https://github.com/lizhengyi3003">github.com/lizhengyi3003 <span>↗</span></a></section>
 </main><footer class="footer wrap"><a class="brand" href="/">FC<span>.</span></a><span>用耐心与好奇构建 · © 2026</span><a href="#">回到顶部 ↑</a></footer>
 </Base>
