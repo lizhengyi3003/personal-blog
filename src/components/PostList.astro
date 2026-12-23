@@ -1,0 +1,22 @@
+---
+import { ArrowRight } from 'lucide-astro';
+import { getCollection } from 'astro:content';
+
+interface Props { limit?: number; heading?: 'h2' | 'h3' }
+const Heading = Astro.props.heading ?? 'h2';
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id))
+  .slice(0, Astro.props.limit);
+---
+<div class="posts">
+  {posts.map(({ id, data }) => (
+    <a class="post-row" href={`/blog/${id}/`}>
+      <span class="post-meta"><time datetime={data.date}>{data.date.replaceAll('-', '.')}</time>{data.category}</span>
+      <div>
+        <Heading>{data.title}</Heading>
+        <p>{data.summary}</p>
+      </div>
+      <ArrowRight size={21} aria-hidden="true" />
+    </a>
+  ))}
+</div>

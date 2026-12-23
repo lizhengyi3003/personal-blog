@@ -1,0 +1,95 @@
+---
+/* The light and dark scenes share the same coordinates so the wave never moves the ship. */
+const stars = [[85, 91, 4], [138, 50, 3], [183, 83, 7], [286, 35, 4],
+  [354, 69, 5], [498, 119, 4], [502, 224, 6], [447, 291, 4], [267, 329, 5],
+  [118, 283, 7], [41, 205, 4], [453, 36, 3], [317, 307, 3]];
+---
+<svg class="airship" viewBox="0 0 540 370" fill="none" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hatching" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+      <path d="M1 0V5" stroke="currentColor" stroke-width=".9" opacity=".32" />
+    </pattern>
+    <path id="hull" d="M104 179C151 102 310 77 393 114C439 134 452 180 416 209C353 260 174 239 104 179Z" />
+    <g id="cloud" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.6">
+      <path d="M0 30h111M10 30a16 16 0 0 1 20-16c8-23 41-17 42 3a12 12 0 0 1 17 13M24 38h27m12 0h8" />
+    </g>
+    <g id="star">
+      <path d="M0-1Q.06-.08 1 0Q.06.08 0 1Q-.06.08-1 0Q-.06-.08 0-1Z" fill="currentColor" />
+    </g>
+  </defs>
+
+  <circle cx="276" cy="185" r="147" fill="var(--haze)" />
+  <circle cx="276" cy="185" r="165" stroke="var(--track)" stroke-dasharray="2 7" />
+  <g transform="rotate(-18 273 192)" stroke="var(--track)" stroke-width="1.3">
+    <ellipse cx="273" cy="192" rx="240" ry="89" />
+    <circle cx="39" cy="212" r="4.5" fill="var(--green)" stroke="var(--page)" />
+    <circle cx="479" cy="146" r="3.5" fill="var(--green)" stroke="var(--page)" />
+  </g>
+  <g class="day">
+    <circle cx="405" cy="83" r="32" fill="#ffc968" />
+    <g transform="translate(405 83)" stroke="#dc9434" stroke-linecap="round" stroke-width="2">
+      {Array.from({length: 12}, (_, i) => <path d="M0-41v-6" transform={`rotate(${i * 30})`} />)}
+    </g>
+    <use href="#cloud" transform="translate(30 98) scale(.9)" stroke="var(--track)" />
+    <use href="#cloud" transform="translate(386 232) scale(1.13)" stroke="var(--track)" />
+    <path d="M201 51q9 0 13 7q3-7 12-7m-58 25q7 0 10 5q3-5 10-5" stroke="var(--soft)" stroke-width="1.6" stroke-linecap="round" />
+    <use href="#star" transform="translate(460 189) scale(8)" />
+    <use href="#star" transform="translate(124 283) scale(6)" />
+    <use href="#star" transform="translate(308 305) scale(5)" />
+  </g>
+  <g class="night">
+    <path d="M419 53a33 33 0 1 0 19 46a31 31 0 0 1-19-46" fill="#ffda88" />
+    {stars.map(([x,y,s]) => <use href="#star" transform={`translate(${x} ${y}) scale(${s})`} />)}
+    <use href="#cloud" transform="translate(401 248) scale(.86)" stroke="var(--track)" />
+  </g>
+
+  <g transform="rotate(-12 267 177)" stroke="var(--stroke)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M168 149 94 108 107 166 144 174ZM163 202 96 242 110 194 140 181Z" fill="var(--fin)" />
+    <path d="M100 134l40 20m-37 67 39-21" stroke-width="1.5" />
+    <path d="m213 217 15 38h78l17-34m-78 5 4 32m39-34-2 28" />
+    <path d="M218 244h97l-9 24q-3 7-13 7h-53q-11 0-14-8Z" fill="var(--fin)" />
+    <path d="M224 262h84l-4 8q-4 5-12 5h-52q-10 0-14-8Z" fill="var(--shade)" />
+    {[232,250,268,286].map(x => <rect x={x} y="249" width="10" height="8" rx="2" fill="var(--window)" stroke-width="1.5"/>)}
+    <path d="M222 257h-13m0-12v24" />
+    <use href="#hull" fill="var(--fabric)" />
+    <path d="M104 179C180 211 360 225 432 174C435 238 239 279 104 179Z" fill="var(--shade)" stroke="none" />
+    <use href="#hull" fill="none" />
+    <path d="M104 179C184 131 373 91 430 164M104 179C183 206 361 226 433 174M105 179Q288 168 433 170" stroke-width="1.45" />
+    <path d="M173 132Q133 173 179 217M217 118Q160 173 227 231M357 104Q434 158 358 233" stroke-width="1.4" />
+    <path d="M143 177 84 161 76 177l10 13Z" fill="var(--fin)" />
+    <path d="M106 177H65m0-17v34" stroke-width="2.5" />
+    <path d="M263 101C226 129 202 193 269 237Q293 239 321 237C381 186 351 126 318 100Q290 98 263 101Z" fill="var(--fin)" />
+    <path d="M246 205q57 11 98-1-6 19-23 33-30 2-52 0Z" fill="url(#hatching)" stroke="none" />
+    <circle cx="294" cy="165" r="25" fill="var(--fabric)" />
+    <path d="m280 165 30-12-13 26-4-10Z" fill="var(--fin)" stroke-width="2" />
+    <path d="m293 169 17-16" stroke-width="1.6" />
+    <path d="M391 132q14 6 21 18" stroke="#fff" stroke-width="4" opacity=".75" />
+    <path d="M66 132H29m24 17H12m58 71H28m51-15H50" stroke="var(--track)" stroke-width="1.6" />
+  </g>
+</svg>
+<style>
+  .airship {
+    display: block;
+    width: 100%;
+    --haze: #e9f0dc;
+    --track: #959f88;
+    --stroke: #223322;
+    --fabric: #fbfcf5;
+    --shade: #ccdbbf;
+    --fin: #a5de74;
+    --window: #fff4bc;
+  }
+  .night { display: none; }
+  :global([data-theme="dark"]) .airship {
+    --haze: #1b291f;
+    --track: #596e5c;
+    --stroke: #cbe1c3;
+    --fabric: #354637;
+    --shade: #243126;
+    --fin: #54874d;
+    --window: #ffce69;
+    color: #ffe1a2;
+  }
+  :global([data-theme="dark"]) .day { display: none; }
+  :global([data-theme="dark"]) .night { display: inline; }
+</style>

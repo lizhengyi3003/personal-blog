@@ -1,28 +1,39 @@
 # 飞船的个人博客
 
-Astro 构建的个人主页与静态博客，部署目标为 GitHub Pages，站点域名 `feichuan.ltd`。
+[feichuan.ltd](https://feichuan.ltd/) 用 Astro 生成静态页面，包含个人介绍、项目索引和技术随笔。推送到 `main` 后，GitHub Actions 按 [发布工作流](.github/workflows/pages.yml) 构建并部署至 GitHub Pages。
 
-## 本地开发
+## 本地运行
+
+使用 Node.js 22 和 npm，在仓库根目录执行以下命令。
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
-## 构建
+预览生产构建时先退出开发服务器，再运行以下命令。
 
 ```powershell
 npm run build
-npm run preview
+npm run preview -- --host 127.0.0.1 --port 4366
 ```
 
-文章页面位于 `src/pages/blog/`，主页项目数据位于 `src/pages/index.astro`。当前站点使用 `feichuan.ltd` 作为 GitHub Pages 自定义域名，发布流程由 `.github/workflows/pages.yml` 自动执行。
+## 更新内容
 
-## 站点结构
+- 在 [项目数据](src/data/projects.ts) 中编辑项目介绍、图标、技术栈和公开链接。每个项目的第一条链接是主要入口。演示地址应实际打开核对，无法访问时优先提供公开仓库。
+- 在 [随笔目录](src/content/blog/) 添加 Markdown 文件。文件名会成为 `/blog/文件名/` 的一部分。已有文章保持原文件名即可保留分享链接。
+- 每篇文章开头填写 `title`、`summary`、`category` 和带引号的 `date`（如 `"2026-12-23"`）。可以参考[建站记录](src/content/blog/starting-this-blog.md)。首页展示最近三篇，随笔列表和 [sitemap.xml](https://feichuan.ltd/sitemap.xml) 随构建更新。
 
-- `/` 个人主页与项目展示
-- `/blog/` 文章列表
-- `/blog/starting-this-blog/` 首篇建站记录
-- `/sitemap.xml` 搜索引擎站点地图
+## 明暗主题
 
-提交到 `main` 后，GitHub Actions 会自动构建并发布到 GitHub Pages。
+[共用布局](src/layouts/Base.astro) 在页面绘制前读取 `feichuan-theme`，首次访问使用系统配色。[切换按钮](src/components/ThemeToggle.astro) 使用 View Transitions 保留旧画面，从左上角揭开完整的新画面。启用减少动态效果或浏览器不支持该 API 时直接换色。
+
+在本地预览运行期间，另开终端执行以下检查。需要已安装的 Chrome。
+
+```powershell
+npx --yes --package @playwright/cli playwright-cli -s=blog-check open http://127.0.0.1:4366/ --browser=chrome
+npx --yes --package @playwright/cli playwright-cli -s=blog-check run-code --filename=scripts/check-theme.js
+npx --yes --package @playwright/cli playwright-cli -s=blog-check close
+```
+
+检查脚本会在桌面和手机视口读取动画起点、中间半径、终点与两层画面的不透明度，并验证刷新、跨页、键盘切换和减少动态效果。调整动画后还应实际观察文字经过波纹边界时的颜色和位置。

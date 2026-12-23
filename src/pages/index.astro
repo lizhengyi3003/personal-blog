@@ -1,23 +1,93 @@
 ---
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-astro';
 import Base from '../layouts/Base.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
-const projects = [
-  { n:'01', title:'FeiChuan Workbench', type:'WINDOWS 11 · .NET 10', desc:'把启动项审阅、兼容热点和 Kumiryo 配置迁移放进一个有备份与恢复边界的桌面工作台。', tags:['WinUI 3','C#','GPL-3.0'], link:'https://github.com/lizhengyi3003/FeiChuan-Toolbox' },
-  { n:'02', title:'DSH Plugin Market', type:'WEB APPLICATION · LIVE', desc:'从真实公开来源同步插件，支持检索、比较、已验证缓存和有工具依据的 AI 推荐。', tags:['Vue 3','TypeScript','FastAPI'], link:'https://dsh-market.feichuan.ltd' },
-  { n:'03', title:'Linlang Vision', type:'COMPUTER VISION · LIVE', desc:'视觉识别、档案检索、告警复核、分析助手与权限管理组成的视觉分析台。', tags:['Vue','Python','GPU'], link:'https://vision.feichuan.ltd' },
-  { n:'04', title:'Agricultural Credit Risk', type:'RISK ASSESSMENT · LIVE', desc:'从动态指标录入到信用评分、风险解释、数据看板和管理后台的涉农信贷系统。', tags:['Vue 3','FastAPI','MySQL'], link:'https://assess.feichuan.ltd' },
-  { n:'05', title:'ResNeXt Classifier', type:'MACHINE LEARNING', desc:'手动实现轻量 ResNeXt，完成 101 类图像分类、训练评估与 DVC 数据管理实验。', tags:['PyTorch','CUDA','Python'], link:'https://github.com/lizhengyi3003/AI' },
-  { n:'06', title:'ACU Training', type:'OPEN LEARNING', desc:'面向新成员的开发入门课程，整理环境、Git、前后端、Python 和智能体实践。', tags:['HTML','Git','Python'], link:'https://github.com/lizhengyi3003/ACU-TuTutorial' }
-];
+import Airship from '../components/Airship.astro';
+import PostList from '../components/PostList.astro';
+import { profile, projects, resources } from '../data/projects';
+
 ---
 <Base>
-<header class="nav wrap"><a class="brand" href="/">FC<span>.</span></a><nav><a href="/#work">项目</a><a href="/blog/">随笔</a><a href="/#about">关于</a><ThemeToggle /><a class="nav-contact" href="https://github.com/lizhengyi3003">GitHub ↗</a></nav></header>
-<main>
-<section class="hero wrap"><p class="eyebrow"><span class="dot"></span> INDEPENDENT DEVELOPER · BUILDING IN PUBLIC</p><h1>你好，我是飞船。<br/><span>把想法做成</span><br/>真实的东西。</h1><div class="hero-bottom"><p>桌面工具、Web 应用、计算机视觉和 AI。<br/>从本地代码出发，也把能用的东西放到线上。</p><a class="round-link" href="#work" aria-label="查看项目">↓</a></div><div class="hero-index">个人主页 / 2026</div></section>
-<section id="work" class="section wrap"><div class="section-head"><div><p class="eyebrow">SELECTED WORK</p><h2>正在构建的系统<span class="muted">，持续增加。</span></h2></div><span class="count">01 — 06</span></div><div class="projects">{projects.map(p=><a class="project" href={p.link}><span class="project-num">{p.n}</span><div class="project-main"><div class="project-meta">{p.type}<span>↗</span></div><h3>{p.title}</h3><p>{p.desc}</p><div class="tags">{p.tags.map(t=><span>{t}</span>)}</div></div><span class="project-arrow">↗</span></a>)}</div></section>
-<section class="live-band"><div class="wrap"><div class="section-head"><div><p class="eyebrow">RUNNING ON THE EDGE</p><h2>已经在线的入口<span class="muted">。</span></h2></div><span class="count">CLOUDFLARE</span></div><div class="live-grid"><a class="live-item" href="https://dsh-market.feichuan.ltd"><span class="live-status"><i></i> ONLINE</span><strong>dsh-market.feichuan.ltd</strong><small>插件市场 · Worker + Tunnel</small><span>↗</span></a><a class="live-item" href="https://vision.feichuan.ltd"><span class="live-status"><i></i> ONLINE</span><strong>vision.feichuan.ltd</strong><small>视觉分析台 · Edge gateway</small><span>↗</span></a><a class="live-item" href="https://assess.feichuan.ltd"><span class="live-status"><i></i> ONLINE</span><strong>assess.feichuan.ltd</strong><small>涉农信贷评估 · Worker + API</small><span>↗</span></a></div></div></section>
-<section id="about" class="about"><div class="wrap about-inner"><p class="eyebrow">A LITTLE ABOUT ME</p><div><h2>保持好奇，<br/>保持动手。</h2><p class="about-copy">我在这里记录桌面工具、Web 应用、计算机视觉、课程实验和中文翻译资源。代码托管在 GitHub，能直接访问的项目会放出线上入口。</p><a class="text-link" href="https://github.com/lizhengyi3003">查看全部公开仓库 <span>↗</span></a></div><div class="about-aside"><span>常用技术</span><p>Python / TypeScript / C#<br/>Vue / FastAPI / WinUI 3<br/>PyTorch / Cloudflare</p></div></div></section>
-<section class="section wrap writing"><div class="section-head"><div><p class="eyebrow">NOTES & IDEAS</p><h2>最近写了什么<span class="muted">？</span></h2></div><a class="text-link" href="/blog/">全部文章 ↗</a></div><a class="post-row" href="/blog/starting-this-blog/"><span>2026.12.23</span><strong>从一个空目录开始，搭建自己的博客</strong><span class="post-arrow">↗</span></a></section>
-<section class="contact wrap"><p class="eyebrow">FIND ME ONLINE</p><h2>代码与记录，<br/><span>都在这里。</span></h2><a class="contact-link" href="https://github.com/lizhengyi3003">github.com/lizhengyi3003 <span>↗</span></a></section>
-</main><footer class="footer wrap"><a class="brand" href="/">FC<span>.</span></a><span>用耐心与好奇构建 · © 2026</span><a href="#">回到顶部 ↑</a></footer>
+  <section class="hero wrap" aria-labelledby="hello">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="dot"></span> AIRSHIP &nbsp; / &nbsp; 独立开发者</p>
+      <h1 id="hello">你好，我是<span>飞船</span>。</h1>
+      <p class="intro">我写 Windows 工具，做 Web 应用，也折腾计算机视觉。这里记录我做的项目和遇到的技术问题。</p>
+      <div class="hero-links">
+        <a class="primary" href="#work">看我的项目 <ArrowDown size={17} aria-hidden="true" /></a>
+        <a class="inline-link" href="/blog/">读随笔 <ArrowRight size={16} aria-hidden="true" /></a>
+      </div>
+    </div>
+    <Airship />
+  </section>
+
+  <section id="work" class="section wrap" aria-labelledby="work-title">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Selected work</p>
+        <h2 id="work-title">项目精选</h2>
+      </div>
+      <a class="inline-link secondary" href={profile + '?tab=repositories'}>
+        全部仓库 <ArrowUpRight size={16} aria-hidden="true" />
+      </a>
+    </div>
+    <div class="projects">
+      {projects.map(p => {
+        const Icon = p.icon;
+        return (
+          <article class="project">
+            <div class="project-title">
+              <div class="project-icon"><Icon size={23} stroke-width={1.65} aria-hidden="true" /></div>
+              <div>
+                <h3>{p.title}</h3>
+                <span class="project-name" lang="en">{p.name}</span>
+              </div>
+            </div>
+            <div class="project-summary">
+              <p>{p.description}</p>
+              <ul class="stack" aria-label="技术栈">
+                {p.stack.map(item => <li>{item}</li>)}
+              </ul>
+            </div>
+            <div class="project-links">
+              {p.links.map(([label, url]) => (
+                <a href={url} aria-label={p.title + ' · ' + label}>
+                  {label} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <section class="section wrap" aria-labelledby="writing">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Writing</p>
+        <h2 id="writing">最近的随笔</h2>
+      </div>
+      <a class="inline-link secondary" href="/blog/">全部随笔 <ArrowRight size={16} aria-hidden="true" /></a>
+    </div>
+    <PostList limit={3} heading="h3" />
+  </section>
+
+  <section id="about" class="about" aria-labelledby="about-title">
+    <div class="wrap about-inner">
+      <div>
+        <p class="eyebrow">About me</p>
+        <h2 id="about-title">关于飞船</h2>
+      </div>
+      <div class="about-copy">
+        <p>我在 GitHub 上叫 <a href={profile}>airship</a>。写工具时，我很在意出错后还能做什么。比如桌面设置能不能恢复，插件源断了，旧目录还能不能用。</p>
+        <p>这个博客由 Astro 生成，发布在 GitHub Pages。DSH 插件市场和涉农信贷演示分别通过 Cloudflare Workers 接入自己的子域名。</p>
+      </div>
+      <div class="resources">
+        <h3>实验与翻译</h3>
+        {resources.map(([title, url]) => (
+          <a href={url}>{title} <ArrowUpRight size={14} aria-hidden="true" /></a>
+        ))}
+      </div>
+    </div>
+  </section>
 </Base>

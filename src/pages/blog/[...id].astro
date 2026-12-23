@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCollection, render } from 'astro:content';
+import { ArrowLeft } from 'lucide-astro';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map(post => ({
+    params: { id: post.id }, props: { post },
+  }));
+}
+
+interface Props { post: CollectionEntry<'blog'> }
+const { post } = Astro.props;
+const { title, summary, category, date } = post.data;
+const { Content } = await render(post);
+---
+<Base title={`${title} · 飞船`} description={summary}>
+  <article class="article wrap">
+    <header>
+      <p class="eyebrow">{category} &nbsp; / &nbsp; <time datetime={date}>{date.replaceAll('-', '.')}</time></p>
+      <h1>{title}</h1>
+      <p class="intro">{summary}</p>
+    </header>
+    <div class="prose"><Content /></div>
+    <a class="inline-link" href="/blog/"><ArrowLeft size={17} aria-hidden="true" /> 返回全部随笔</a>
+  </article>
+</Base>
