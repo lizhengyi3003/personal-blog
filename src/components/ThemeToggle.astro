@@ -1,0 +1,9 @@
+---
+import { Moon, Sun } from 'lucide-astro';
+---
+
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="切换到深色模式" title="切换明暗模式">
+  <Sun class="theme-icon theme-icon-sun" size={16} strokeWidth={1.8} aria-hidden="true" />
+  <Moon class="theme-icon theme-icon-moon" size={16} strokeWidth={1.8} aria-hidden="true" />
+  <span class="sr-only" data-theme-label>切换到深色模式</span>
+</button>
