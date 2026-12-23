@@ -20,6 +20,7 @@ import { Moon, Sun } from 'lucide-astro';
     const system = matchMedia('(prefers-color-scheme: dark)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const key = 'feichuan-theme';
+    let preference;
     let target = root.dataset.theme;
     let transition;
 
@@ -32,13 +33,20 @@ import { Moon, Sun } from 'lucide-astro';
     }
 
     function refresh() {
-      let saved;
-      try { saved = localStorage.getItem(key); } catch { return; }
-      target = saved === 'light' || saved === 'dark' ? saved : system.matches ? 'dark' : 'light';
+      target = preference ?? (system.matches ? 'dark' : 'light');
       paint();
     }
 
+    function readPreference() {
+      try {
+        const saved = localStorage.getItem(key);
+        preference = saved === 'light' || saved === 'dark' ? saved : undefined;
+      } catch {}
+      refresh();
+    }
+
     function select(theme) {
+      preference = theme;
       try { localStorage.setItem(key, theme); } catch {}
       if (theme === target) return;
       target = theme;
@@ -61,17 +69,17 @@ import { Moon, Sun } from 'lucide-astro';
       }
     }
 
-    paint();
+    readPreference();
     controls.hidden = false;
     for (const button of buttons) {
       button.addEventListener('click', () => select(button.dataset.themeToggle));
     }
     system.addEventListener('change', refresh);
     window.addEventListener('storage', (event) => {
-      if (event.key === key || event.key === null) refresh();
+      if (event.key === key || event.key === null) readPreference();
     });
     window.addEventListener('pageshow', (event) => {
-      if (event.persisted) refresh();
+      if (event.persisted) readPreference();
     });
   })();
 </script>

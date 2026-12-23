@@ -58,7 +58,71 @@ async (page) => {
     await page.getByRole('link', { name: '随笔', exact: true }).click();
     await page.waitForURL(root + '/blog/');
     check(await button('黑暗模式').getAttribute('aria-pressed') === 'true', 'Theme lost on navigation');
-    return 'Passed: both wave directions, desktop and mobile, persistence, keyboard and reduced motion';
+
+    const sibling = await page.context().newPage();
+    try {
+      await sibling.goto(root + '/');
+      await sibling.evaluate(() => localStorage.setItem('feichuan-theme', 'light'));
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+      await sibling.evaluate(() => localStorage.setItem('feichuan-theme', 'dark'));
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+      await sibling.evaluate(() => localStorage.removeItem('feichuan-theme'));
+      await page.waitForFunction(() => document.documentElement.dataset.theme === 'light');
+    } finally {
+      await sibling.close();
+    }
+
+    for (const mode of ['read-write', 'write']) {
+      const context = await page.context().browser().newContext({
+        colorScheme: 'light', reducedMotion: 'reduce',
+      });
+      try {
+        await context.addInitScript((mode) => {
+          const getItem = Storage.prototype.getItem;
+          const setItem = Storage.prototype.setItem;
+          Storage.prototype.getItem = function (key) {
+            if (key === 'feichuan-theme' && mode === 'read-write') {
+              throw new DOMException('Storage unavailable', 'SecurityError');
+            }
+            return getItem.call(this, key);
+          };
+          Storage.prototype.setItem = function (key, value) {
+            if (key === 'feichuan-theme') {
+              throw new DOMException('Storage unavailable', 'QuotaExceededError');
+            }
+            return setItem.call(this, key, value);
+          };
+        }, mode);
+        const restricted = await context.newPage();
+        const errors = [];
+        restricted.on('pageerror', error => errors.push(error.message));
+        await restricted.goto(root + '/');
+        check(await restricted.locator('html').getAttribute('data-theme') === 'light',
+          `${mode}: incorrect initial theme`);
+        await restricted.emulateMedia({ colorScheme: 'dark' });
+        await restricted.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+
+        // Clicking the active theme also establishes a manual preference.
+        await restricted.getByRole('button', { name: '黑暗模式', exact: true }).click();
+        await restricted.emulateMedia({ colorScheme: 'light' });
+        await restricted.evaluate(() => new Promise(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        }));
+        check(await restricted.locator('html').getAttribute('data-theme') === 'dark',
+          `${mode}: system theme replaced the manual preference`);
+        await restricted.getByRole('button', { name: '白天模式', exact: true }).click();
+        await restricted.emulateMedia({ colorScheme: 'dark' });
+        await restricted.evaluate(() => new Promise(resolve => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        }));
+        check(await restricted.locator('html').getAttribute('data-theme') === 'light',
+          `${mode}: system theme replaced the updated manual preference`);
+        check(errors.length === 0, `${mode}: ${errors.join(', ')}`);
+      } finally {
+        await context.close();
+      }
+    }
+    return 'Passed: both wave directions, desktop and mobile, persistence, keyboard, reduced motion, cross-tab sync and restricted storage';
   } finally {
     await page.evaluate(value => value === null
       ? localStorage.removeItem('feichuan-theme')
