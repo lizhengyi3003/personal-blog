@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://feichuan.ltd/sitemap-index.xml
