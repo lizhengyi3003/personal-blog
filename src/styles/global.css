@@ -1,6 +1,14 @@
 :root {
   --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  font-family: var(--sans);
+  color: var(--ink);
+  background-color: var(--page);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root, [data-theme="light"] {
   --page: #f7f7f2;
   --ink: #1b241d;
   --soft: #515e53;
@@ -12,14 +20,9 @@
   --accent: #b3ef82;
   --highlight: #e1eed5;
   color-scheme: light;
-  font-family: var(--sans);
-  color: var(--ink);
-  background-color: var(--page);
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
 }
 
-:root[data-theme="dark"] {
+[data-theme="dark"] {
   --page: #101512;
   --ink: #edf3e9;
   --soft: #b7c5b8;

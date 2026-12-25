@@ -67,6 +67,11 @@ import { Moon, Sun } from 'lucide-astro';
       root.style.setProperty('--theme-origin-x', `${x}px`);
       root.style.setProperty('--theme-origin-y', `${y}px`);
       root.style.setProperty('--theme-radius', `${radius + 1}px`);
+      const art = document.querySelector('.airship')?.getBoundingClientRect();
+      if (art) {
+        root.style.setProperty('--airship-origin-x', `${x - art.left}px`);
+        root.style.setProperty('--airship-origin-y', `${y - art.top}px`);
+      }
       root.dataset.themeTransition = '';
       try {
         const wave = document.startViewTransition(paint);
@@ -141,12 +146,11 @@ import { Moon, Sun } from 'lucide-astro';
     .theme-switch button span { display: none; }
   }
 
-  /* The two layers contain the entire page, including type and artwork.
-     Keep the old one opaque and reveal the new one from the activation point. */
+  /* Reveal the page and the foreground SVG with the same viewport-space wave. */
   ::view-transition { pointer-events: none; }
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none;
     mix-blend-mode: normal;
   }
@@ -154,8 +158,19 @@ import { Moon, Sun } from 'lucide-astro';
   ::view-transition-old(root) { z-index: 1; }
   ::view-transition-new(root) { z-index: 2; }
 
+  /* Only new() surfaces are live. Use one for each palette, with no frozen copy. */
+  ::view-transition-old(airship-base),
+  ::view-transition-old(airship) { display: none; }
+  ::view-transition-group(airship-base) { z-index: 1; }
+  ::view-transition-group(airship) { z-index: 2; }
+  ::view-transition-new(airship) {
+    --theme-origin-x: var(--airship-origin-x);
+    --theme-origin-y: var(--airship-origin-y);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    ::view-transition-new(root) {
+    ::view-transition-new(root),
+    ::view-transition-new(airship) {
       animation: theme-wave 820ms cubic-bezier(.32, .12, .45, .96) both;
     }
   }

@@ -28,7 +28,7 @@ npm run preview -- --host 127.0.0.1 --port 4366
 
 [共用布局](src/layouts/Base.astro) 在页面绘制前读取 `feichuan-theme`，首次访问使用系统配色。[切换按钮](src/components/ThemeToggle.astro) 使用 View Transitions 保留旧画面，从点击或触摸的位置揭开完整的新画面，键盘操作时从按钮中心展开。启用减少动态效果或浏览器不支持该 API 时直接换色。
 
-[飞船插画](src/components/Airship.astro) 包含缓慢漂浮、螺旋桨转动、轨道光点、云层和昼夜细节的 CSS 动画。主题波纹期间暂时保持插画姿态，切换结束后接着播放。启用减少动态效果时显示静态插画。
+[飞船插画](src/components/Airship.astro) 的两颗光点沿同一条闭合椭圆轨道匀速运行，每圈 32 秒，始终相隔半圈。昼夜两层 SVG 的动画同步播放。切换主题时，浏览器用两个实时图层显示波纹两侧的插画，让飞船、螺旋桨和光点继续运动。启用减少动态效果时显示静态插画。
 
 在本地预览运行期间，另开终端执行以下检查。需要已安装的 Chrome。
 
@@ -38,4 +38,4 @@ npx --yes --package @playwright/cli playwright-cli -s=blog-check run-code --file
 npx --yes --package @playwright/cli playwright-cli -s=blog-check close
 ```
 
-检查脚本会在桌面和手机视口读取动画起点、中间半径、终点与两层画面的不透明度，并验证刷新、跨页、键盘切换和减少动态效果。调整动画后还应实际观察文字经过波纹边界时的颜色和位置。
+检查脚本会在两圈内每隔 20 毫秒核对光点位置，并在桌面和手机视口检查波纹与插画的对齐、运动连续性、刷新、跨页、键盘切换和减少动态效果。调整动画后还应实际观察文字和飞船经过波纹边界时的颜色和位置。

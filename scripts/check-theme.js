@@ -1,5 +1,5 @@
 // Run with Playwright CLI against a local preview in a fresh browser session.
-// The browser pauses the site's actual CSS animation, without changing its styles.
+// Seek the real CSS timelines to check orbit seams and the circular reveal.
 async (page) => {
   const root = new URL(page.url()).origin;
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -14,6 +14,28 @@ async (page) => {
   try {
     await page.evaluate(() => localStorage.removeItem('feichuan-theme'));
     await page.reload();
+    await page.evaluate(() => {
+      const track = document.querySelector('.orbit-track');
+      const dots = [...document.querySelectorAll('.airship .orbit-light')];
+      const orbits = dots.map(dot => dot.getAnimations()[0]);
+      if (dots.length !== 4 || orbits.some(a => !a)) throw new Error('Missing orbit animation');
+      const period = orbits[0].effect.getTiming().duration;
+      const length = track.getTotalLength();
+      const toTrack = track.getScreenCTM().inverse();
+      orbits.forEach(a => a.pause());
+      // Check two laps, including the frames immediately before and after each wrap.
+      for (let t = 0; t <= 2 * period + 20; t += 20) {
+        orbits.forEach(a => a.currentTime = t);
+        dots.forEach((dot, i) => {
+          const expected = track.getPointAtLength(length * ((t / period + (i % 2) / 2) % 1));
+          const actual = new DOMPoint().matrixTransform(dot.getScreenCTM()).matrixTransform(toTrack);
+          if (Math.hypot(actual.x - expected.x, actual.y - expected.y) > .5) {
+            throw new Error('Orbit ' + i + ' left its expected position at ' + t + ' ms');
+          }
+        });
+      }
+    });
+    await page.reload();
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 844 });
       for (const [theme, label] of [['dark', '黑暗模式'], ['light', '白天模式']]) {
@@ -22,28 +44,48 @@ async (page) => {
         const origin = { x: bounds.x + position.x, y: bounds.y + position.y };
         await button(label).click({ position });
         await page.waitForFunction(() => {
-          const wave = document.getAnimations().find(a => a.animationName === 'theme-wave');
-          if (!wave) return false;
-          wave.pause();
+          const waves = document.getAnimations().filter(a => a.animationName === 'theme-wave');
+          if (waves.length !== 2) return false;
+          waves.forEach(a => a.pause());
           return true;
         }, null, { timeout: 3000 });
 
         const frames = await page.evaluate(async (origin) => {
-          const wave = document.getAnimations().find(a => a.animationName === 'theme-wave');
+          const waves = document.getAnimations().filter(a => a.animationName === 'theme-wave');
           const read = pseudo => getComputedStyle(document.documentElement, pseudo);
+          const art = document.querySelector('.airship');
+          const box = art.getBoundingClientRect();
+          const motion = art.getAnimations({ subtree: true });
+          const start = motion.map(a => a.currentTime);
+          const circle = /^circle\(([\d.]+)px at (-?[\d.]+)px (-?[\d.]+)px\)$/;
           const radii = [];
           for (const t of [0, .35, .65, 1]) {
-            wave.currentTime = t * wave.effect.getTiming().duration;
+            waves.forEach(a => a.currentTime = t * a.effect.getTiming().duration);
             const current = read('::view-transition-new(root)');
             const previous = read('::view-transition-old(root)');
-            const match = /^circle\(([\d.]+)px at ([\d.]+)px ([\d.]+)px\)$/.exec(current.clipPath);
+            const match = circle.exec(current.clipPath);
             if (!match || previous.opacity !== '1' || current.opacity !== '1' ||
                 Math.abs(Number(match[2]) - origin.x) > 1 || Math.abs(Number(match[3]) - origin.y) > 1) {
               throw new Error('Expected two opaque snapshots with a circular clip at the click position');
             }
+            const local = circle.exec(read('::view-transition-new(airship)').clipPath);
+            if (!local || local[1] !== match[1] || Math.abs(+local[2] + box.x - origin.x) > 1 ||
+                Math.abs(+local[3] + box.y - origin.y) > 1) {
+              throw new Error('Airship and page waves are misaligned');
+            }
+            if (t === .35) {
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              if (!motion.length || motion.some((a, i) => a.playState !== 'running' || a.currentTime <= start[i])) {
+                throw new Error('Airship stopped during theme change');
+              }
+              for (const selector of ['.ship-float', '.propeller', '.orbit-light', '.orbit-light-small']) {
+                const [day, night] = [...art.children].map(svg => svg.querySelector(selector).getScreenCTM());
+                if (day.toString() !== night.toString()) throw new Error('Out of sync: ' + selector);
+              }
+            }
             radii.push(Number(match[1]));
           }
-          wave.play();
+          waves.forEach(a => a.play());
           const required = Math.hypot(Math.max(origin.x, innerWidth - origin.x),
             Math.max(origin.y, innerHeight - origin.y));
           return { radii, required };
@@ -52,7 +94,7 @@ async (page) => {
           frames.radii.every((r, i) => !i || r > frames.radii[i-1]), 'Incorrect reveal radius');
         await page.waitForFunction(() => !document.getAnimations().some(a => a.animationName === 'theme-wave'));
         check(await page.evaluate(() => !document.documentElement.hasAttribute('data-theme-transition')),
-          'Illustration stayed paused after the wave');
+          'Transition marker was not cleared');
         check(await button(label).getAttribute('aria-pressed') === 'true', 'Wrong selected button');
         await page.reload();
         check(await page.locator('html').getAttribute('data-theme') === theme, 'Theme lost on reload');
@@ -75,7 +117,8 @@ async (page) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await button('黑暗模式').press('Enter');
     check(await page.evaluate(() => document.documentElement.dataset.theme === 'dark' &&
-      !document.getAnimations().some(a => a.animationName === 'theme-wave')), 'Reduced motion failed');
+      !document.getAnimations().some(a => a.animationName === 'theme-wave') &&
+      !document.querySelector('.airship').getAnimations({ subtree: true }).length), 'Reduced motion failed');
     await page.getByRole('link', { name: '随笔', exact: true }).click();
     await page.waitForURL(root + '/blog/');
     check(await button('黑暗模式').getAttribute('aria-pressed') === 'true', 'Theme lost on navigation');
@@ -143,7 +186,7 @@ async (page) => {
         await context.close();
       }
     }
-    return 'Passed: click-position waves in both directions, full viewport coverage, desktop and mobile, persistence, keyboard origin, reduced motion, cross-tab sync and restricted storage';
+    return 'Passed: two full orbits, live airship during both waves, desktop and mobile, click and keyboard origins, persistence, reduced motion, cross-tab sync and restricted storage';
   } finally {
     await page.evaluate(value => value === null
       ? localStorage.removeItem('feichuan-theme')
