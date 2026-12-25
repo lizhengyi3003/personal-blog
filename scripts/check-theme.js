@@ -55,8 +55,24 @@ async (page) => {
           const read = pseudo => getComputedStyle(document.documentElement, pseudo);
           const art = document.querySelector('.airship');
           const box = art.getBoundingClientRect();
-          const motion = art.getAnimations({ subtree: true });
+          const motion = art.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation);
           const start = motion.map(a => a.currentTime);
+          // Hold both layers at the same intermediate sun/moon shape, leaving the flight running.
+          const sky = art.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition);
+          for (const a of sky) {
+            a.pause();
+            const { delay, duration } = a.effect.getTiming();
+            a.currentTime = delay + duration / 2;
+          }
+          const skyState = [...art.children].map(svg => {
+            const readPart = selector => getComputedStyle(svg.querySelector(selector));
+            const x = new DOMMatrix(readPart('.moon-cutout').transform).e;
+            const alpha = Number(readPart('.sun-halo').opacity);
+            if (!(x > 25 && x < 60 && alpha > 0 && alpha < 1)) throw new Error('Sun or moon snapped');
+            return [x, alpha, readPart('.sky-disc').fill].join();
+          });
+          if (skyState[0] !== skyState[1]) throw new Error('Sun and moon layers are out of sync');
+          sky.forEach(a => a.play());
           const circle = /^circle\(([\d.]+)px at (-?[\d.]+)px (-?[\d.]+)px\)$/;
           const radii = [];
           for (const t of [0, .35, .65, 1]) {
@@ -186,7 +202,7 @@ async (page) => {
         await context.close();
       }
     }
-    return 'Passed: two full orbits, live airship during both waves, desktop and mobile, click and keyboard origins, persistence, reduced motion, cross-tab sync and restricted storage';
+    return 'Passed: two full orbits, live airship and sun/moon morph in both directions, desktop and mobile, click and keyboard origins, persistence, reduced motion, cross-tab sync and restricted storage';
   } finally {
     await page.evaluate(value => value === null
       ? localStorage.removeItem('feichuan-theme')

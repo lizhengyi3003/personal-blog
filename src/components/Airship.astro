@@ -12,6 +12,10 @@ const orbit = 'M27 175a246 126 0 1 0 492 0a246 126 0 1 0-492 0Z';
         <pattern id={`hatching-${theme}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
           <path d="M1 0V5" stroke="currentColor" stroke-width=".9" opacity=".32" />
         </pattern>
+        <mask id={`crescent-${theme}`} maskUnits="userSpaceOnUse" x="-33" y="-33" width="66" height="66">
+          <rect x="-33" y="-33" width="66" height="66" fill="white" />
+          <circle class="moon-cutout" r="31" fill="black" />
+        </mask>
         {theme === 'light' && (
           <>
             <path id="hull" d="M104 179C151 102 310 77 393 114C439 134 452 180 416 209C353 260 174 239 104 179Z" />
@@ -27,14 +31,16 @@ const orbit = 'M27 175a246 126 0 1 0 492 0a246 126 0 1 0-492 0Z';
 
       <circle cx="276" cy="185" r="147" fill="var(--haze)" />
       <circle cx="276" cy="185" r="165" stroke="var(--track)" stroke-dasharray="2 7" />
+      <g transform="translate(405 83)">
+        <g class="sun-halo">
+          <g class="sun-rays" stroke="#dc9434" stroke-linecap="round" stroke-width="2">
+            {Array.from({length: 12}, (_, i) => <path d="M0-41v-6" transform={`rotate(${i * 30})`} />)}
+          </g>
+        </g>
+        <circle class="sky-disc" r="32" mask={`url(#crescent-${theme})`} />
+      </g>
       {theme === 'light' ? (
         <>
-          <circle cx="405" cy="83" r="32" fill="#ffc968" />
-          <g transform="translate(405 83)">
-            <g class="sun-rays" stroke="#dc9434" stroke-linecap="round" stroke-width="2">
-              {Array.from({length: 12}, (_, i) => <path d="M0-41v-6" transform={`rotate(${i * 30})`} />)}
-            </g>
-          </g>
           <g class="cloud-drift"><use href="#cloud" transform="translate(30 98) scale(.9)" stroke="var(--track)" /></g>
           <g class="cloud-drift cloud-drift-far"><use href="#cloud" transform="translate(386 232) scale(1.13)" stroke="var(--track)" /></g>
           <path d="M189 41q9 0 13 7q3-7 12-7m-58 25q7 0 10 5q3-5 10-5" stroke="var(--soft)" stroke-width="1.6" stroke-linecap="round" />
@@ -44,7 +50,6 @@ const orbit = 'M27 175a246 126 0 1 0 492 0a246 126 0 1 0-492 0Z';
         </>
       ) : (
         <>
-          <path d="M419 53a33 33 0 1 0 19 46a31 31 0 0 1-19-46" fill="#ffda88" />
           {stars.map(([x,y,s], i) => (
             <g transform={`translate(${x} ${y}) scale(${s})`}>
               <use class="star-glimmer" href="#star" style={`--star-delay: ${-i * 1.3}s; --star-duration: ${4 + i % 4}s`} />
@@ -131,7 +136,26 @@ const orbit = 'M27 175a246 126 0 1 0 492 0a246 126 0 1 0-492 0Z';
   .orbit-light { transform: translate(27px, 175px); }
   .orbit-light-small { transform: translate(519px, 175px); }
 
+  /* Both live layers follow the page theme so the wave always crosses one shape. */
+  .sky-disc { fill: #ffc968; }
+  .moon-cutout { transform: translate(60px, -25px); }
+  :global(:root[data-theme="dark"]) .sky-disc { fill: #ffda88; }
+  :global(:root[data-theme="dark"]) .moon-cutout { transform: translate(25px, -11px); }
+  :global(:root[data-theme="dark"]) .sun-halo { opacity: 0; transform: scale(.65); }
+
   @media (prefers-reduced-motion: no-preference) {
+    .airship { --sky-delay: 80ms; }
+    @media (max-width: 780px) {
+      .airship { --sky-delay: 220ms; }
+    }
+    .moon-cutout { transition: transform 560ms ease-in-out var(--sky-delay); }
+    .sky-disc { transition: fill 560ms ease-in-out var(--sky-delay); }
+    .sun-halo {
+      transition: opacity 400ms ease-in-out, transform 400ms ease-in-out;
+      transition-delay: calc(var(--sky-delay) + 160ms);
+    }
+    :global(:root[data-theme="dark"]) .sun-halo { transition-delay: var(--sky-delay); }
+
     .ship-float {
       transform-origin: 267px 177px;
       animation: ship-float 8s ease-in-out infinite;
