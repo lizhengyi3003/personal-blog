@@ -1,8 +1,10 @@
 ---
 import { ArrowUp, ArrowUpRight, Github } from 'lucide-astro';
+import Control from '../components/Control.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
 import { profile } from '../data/projects';
 import '../styles/global.css';
+import '../styles/controls.css';
 
 const {
   title = '飞船 · 独立开发者',
@@ -35,21 +37,21 @@ const isBlog = Astro.url.pathname.startsWith('/blog/');
     <header class="nav wrap">
       <a class="brand" href="/" aria-label="飞船首页">FC<span>.</span></a>
       <nav aria-label="主导航">
-        <a href="/#work">项目</a>
-        <a href="/blog/" aria-current={isBlog ? 'page' : undefined}>随笔</a>
-        <a href="/#about">关于</a>
-        <a class="github" href={profile} aria-label="飞船的 GitHub 主页">
+        <Control href="/#work">项目</Control>
+        <Control href="/blog/" aria-current={isBlog ? 'page' : undefined}>随笔</Control>
+        <Control href="/#about">关于</Control>
+        <Control class="github" href={profile} aria-label="飞船的 GitHub 主页">
           <Github size={17} aria-hidden="true" /><span>GitHub</span>
           <ArrowUpRight size={14} aria-hidden="true" />
-        </a>
+        </Control>
       </nav>
       <ThemeToggle />
     </header>
     <main id="main"><slot /></main>
     <footer class="footer wrap">
-      <a href="/" aria-label="飞船首页">© {new Date().getFullYear()} 飞船</a>
-      <a href={profile}>GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
-      <a href="#top">回到顶部 <ArrowUp size={15} aria-hidden="true" /></a>
+      <Control href="/" aria-label="飞船首页">© {new Date().getFullYear()} 飞船</Control>
+      <Control href={profile}>GitHub <ArrowUpRight size={14} aria-hidden="true" /></Control>
+      <Control href="#top">回到顶部 <ArrowUp size={15} aria-hidden="true" /></Control>
     </footer>
   </body>
 </html>

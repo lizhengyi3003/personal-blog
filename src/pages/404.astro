@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Airship from '../components/Airship.astro';
+import Control from '../components/Control.astro';
 import { ArrowLeft } from 'lucide-astro';
 ---
 <Base title="页面未找到 · 飞船" description="这个地址没有对应的页面。">
@@ -9,7 +10,7 @@ import { ArrowLeft } from 'lucide-astro';
       <p class="eyebrow">404 · Lost in space</p>
       <h1>页面走丢了。</h1>
       <p class="intro">这个地址没有对应的页面，可以回首页看看最近的项目和随笔。</p>
-      <a class="primary" href="/"><ArrowLeft size={17} aria-hidden="true" /> 回到首页</a>
+      <Control class="primary" href="/"><ArrowLeft size={17} aria-hidden="true" /> 回到首页</Control>
     </div>
     <Airship />
   </section>

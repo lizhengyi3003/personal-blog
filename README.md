@@ -30,6 +30,12 @@ npm run preview -- --host 127.0.0.1 --port 4366
 
 [飞船插画](src/components/Airship.astro) 的两颗光点沿同一条闭合椭圆轨道匀速运行，每圈 32 秒，始终相隔半圈。昼夜两层 SVG 的动画同步播放。切换主题时，浏览器用两个实时图层显示波纹两侧的插画，让飞船、螺旋桨和光点继续运动。两层中的圆盘使用相同的遮罩动画，在太阳和月牙之间平滑过渡。启用减少动态效果时显示静态插画。
 
+## 共用控件样式
+
+[Control.astro](src/components/Control.astro) 根据是否传入 `href` 渲染原生链接或按钮。缩放只作用于内部的 `.control-content`，点击区域和键盘焦点框保持原位。文章正文链接保持原样。
+
+在 [controls.css](src/styles/controls.css) 中调整 `--control-hover` 和 `--control-press` 可统一改变悬停和按下时的缩放比例。`--slider-duration` 控制主题滑块的移动时长。两个主题按钮的触控区域各自至少为 44 × 44 像素。启用减少动态效果时，选中位置直接更新，缩放和图标动画关闭。
+
 在本地预览运行期间，另开终端执行以下检查。需要已安装的 Chrome。
 
 ```powershell
@@ -38,4 +44,4 @@ npx --yes --package @playwright/cli playwright-cli -s=blog-check run-code --file
 npx --yes --package @playwright/cli playwright-cli -s=blog-check close
 ```
 
-检查脚本会在两圈内每隔 20 毫秒核对光点位置，并在桌面和手机视口检查波纹与插画的对齐、运动连续性、刷新、跨页、键盘切换和减少动态效果。调整动画后还应实际观察文字和飞船经过波纹边界时的颜色和位置。
+检查脚本会在两圈内每隔 20 毫秒核对光点位置，并在桌面和手机视口检查控件缩放、滑块双向移动、波纹与插画的对齐和运动连续性。它还会检查快速反向切换、刷新、跨页、键盘切换和减少动态效果。调整动画后还应实际观察文字和飞船经过波纹边界时的颜色和位置。

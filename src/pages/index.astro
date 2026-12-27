@@ -2,6 +2,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-astro';
 import Base from '../layouts/Base.astro';
 import Airship from '../components/Airship.astro';
+import Control from '../components/Control.astro';
 import PostList from '../components/PostList.astro';
 import { profile, projects, resources } from '../data/projects';
 
@@ -13,8 +14,8 @@ import { profile, projects, resources } from '../data/projects';
       <h1 id="hello">你好，我是<span>飞船</span>。</h1>
       <p class="intro">我写 Windows 工具，做 Web 应用，也折腾计算机视觉。这里记录我做的项目和遇到的技术问题。</p>
       <div class="hero-links">
-        <a class="primary" href="#work">看我的项目 <ArrowDown size={17} aria-hidden="true" /></a>
-        <a class="inline-link" href="/blog/">读随笔 <ArrowRight size={16} aria-hidden="true" /></a>
+        <Control class="primary" href="#work">看我的项目 <ArrowDown size={17} aria-hidden="true" /></Control>
+        <Control class="inline-link" href="/blog/">读随笔 <ArrowRight size={16} aria-hidden="true" /></Control>
       </div>
     </div>
     <Airship />
@@ -26,9 +27,9 @@ import { profile, projects, resources } from '../data/projects';
         <p class="eyebrow">Selected work</p>
         <h2 id="work-title">项目精选</h2>
       </div>
-      <a class="inline-link secondary" href={profile + '?tab=repositories'}>
+      <Control class="inline-link secondary" href={profile + '?tab=repositories'}>
         全部仓库 <ArrowUpRight size={16} aria-hidden="true" />
-      </a>
+      </Control>
     </div>
     <div class="projects">
       {projects.map(p => {
@@ -50,9 +51,9 @@ import { profile, projects, resources } from '../data/projects';
             </div>
             <div class="project-links">
               {p.links.map(([label, url]) => (
-                <a href={url} aria-label={p.title + ' · ' + label}>
+                <Control href={url} aria-label={p.title + ' · ' + label}>
                   {label} <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
+                </Control>
               ))}
             </div>
           </article>
@@ -67,7 +68,7 @@ import { profile, projects, resources } from '../data/projects';
         <p class="eyebrow">Writing</p>
         <h2 id="writing">最近的随笔</h2>
       </div>
-      <a class="inline-link secondary" href="/blog/">全部随笔 <ArrowRight size={16} aria-hidden="true" /></a>
+      <Control class="inline-link secondary" href="/blog/">全部随笔 <ArrowRight size={16} aria-hidden="true" /></Control>
     </div>
     <PostList limit={3} heading="h3" />
   </section>
@@ -85,7 +86,7 @@ import { profile, projects, resources } from '../data/projects';
       <div class="resources">
         <h3>实验与翻译</h3>
         {resources.map(([title, url]) => (
-          <a href={url}>{title} <ArrowUpRight size={14} aria-hidden="true" /></a>
+          <Control href={url}>{title} <ArrowUpRight size={14} aria-hidden="true" /></Control>
         ))}
       </div>
     </div>

@@ -1,0 +1,167 @@
+/* Shared button and action-link styles. Keep text links in articles unscaled. */
+:root {
+  --control-radius: 999px;
+  --control-height: 44px;
+  --control-hover: 1.045;
+  --control-press: .94;
+  --control-duration: 180ms;
+  --control-ease: cubic-bezier(.22, .8, .35, 1);
+  --slider-duration: 340ms;
+}
+
+.control, .control-content {
+  display: inline-flex;
+  align-items: center;
+}
+.control {
+  gap: 6px;
+  touch-action: manipulation;
+}
+/* Keep the native hit area and focus ring fixed as the visible button scales. */
+.control-content {
+  gap: inherit;
+  pointer-events: none;
+}
+
+.primary, .inline-link {
+  width: fit-content;
+  gap: 10px;
+  min-height: var(--control-height);
+  font-size: 15px;
+  font-weight: 550;
+}
+.primary .control-content {
+  min-height: 48px;
+  padding: 0 23px;
+  background: var(--ink);
+  color: var(--page);
+  border-radius: var(--control-radius);
+}
+.primary:focus-visible { border-radius: var(--control-radius); }
+.inline-link svg, .resources svg { color: var(--green); }
+.secondary { color: var(--soft); font-weight: 450; font-size: 14px; gap: 7px; }
+.nav nav a { min-height: var(--control-height); justify-content: center; }
+.nav a[aria-current] { color: var(--green); font-weight: 650; }
+.github { color: var(--ink); }
+.footer a { min-height: var(--control-height); }
+.resources a { display: flex; width: fit-content; font-size: 14px; }
+.project-links a, .resources a { min-height: 36px; }
+.project-links a { gap: 4px; }
+.project-links a:first-child { color: var(--green); font-weight: 600; }
+
+/* The slider occupies the same grid cell as the first button at any width. */
+.theme-switch:not([hidden]) {
+  --switch-gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  flex: none;
+  padding: 3px;
+  gap: var(--switch-gap);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  view-transition-name: theme-switch;
+}
+.theme-slider {
+  grid-area: 1 / 1;
+  pointer-events: none;
+  background: var(--raised);
+  border-radius: inherit;
+  box-shadow: 0 1px 4px #101b1220;
+}
+:root[data-theme="dark"] .theme-slider {
+  transform: translateX(calc(100% + var(--switch-gap)));
+}
+.theme-switch button {
+  position: relative;
+  grid-area: 1 / 1;
+  z-index: 1;
+  justify-content: center;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--soft);
+  font: 500 13px/1 var(--sans);
+  border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.theme-switch [data-theme-toggle="dark"] { grid-column: 2; }
+.theme-switch [aria-pressed="true"] { color: var(--ink); }
+.theme-switch [aria-pressed="true"] svg { color: var(--green); }
+.theme-switch button:focus-visible {
+  outline: none;
+}
+.theme-switch button::after {
+  position: absolute;
+  content: "";
+  inset: 4px;
+  pointer-events: none;
+  border-radius: var(--control-radius);
+  opacity: 0;
+}
+.theme-switch button:focus-visible::after {
+  opacity: 1;
+  outline: 2px solid var(--green);
+  outline-offset: 0;
+}
+
+@media (forced-colors: active) {
+  .theme-slider { outline: 2px solid Highlight; outline-offset: -3px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover .control-content { background: var(--accent); color: #12230f; }
+  .project-links a:hover .control-content, .resources a:hover .control-content,
+  .inline-link:hover .control-content {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .theme-switch button:hover { color: var(--green); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .control-content { transition: scale var(--control-duration) var(--control-ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .control:hover .control-content { scale: var(--control-hover); }
+  }
+  .control:active .control-content {
+    scale: var(--control-press);
+    transition-duration: 0s;
+  }
+  /* Swap the palette together so text stays readable while the selection moves. */
+  .theme-slider {
+    transition: transform var(--slider-duration) cubic-bezier(.3, .12, .22, 1);
+  }
+  /* Enter can activate a button without a visible :active frame. */
+  :root[data-theme-transition] .theme-switch button[aria-pressed="true"]:focus-visible .control-content {
+    animation: control-press var(--control-duration) var(--control-ease);
+  }
+  .inline-link svg, .primary svg { transition: transform var(--control-duration) var(--control-ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .inline-link:hover .lucide-arrow-right, .inline-link:hover .lucide-arrow-up-right {
+      transform: translateX(3px);
+    }
+    .control:hover .lucide-arrow-left { transform: translateX(-3px); }
+    .primary:hover .lucide-arrow-down { transform: translateY(2px); }
+  }
+}
+@keyframes control-press {
+  from { scale: var(--control-press); }
+}
+/* Cancel in-flight transitions as soon as the system preference changes. */
+@media (prefers-reduced-motion: reduce) {
+  .control-content, .theme-slider, .inline-link svg, .primary svg { transition: none; }
+}
+@media (max-width: 780px) {
+  .project-links a, .resources a { min-height: var(--control-height); }
+  .theme-switch button { padding: 0; }
+  .theme-switch .control-content > span { display: none; }
+}
+@media (max-width: 560px) {
+  .nav nav a { flex: 1; }
+  .github .control-content > span, .github svg:last-child { display: none; }
+}
+@media (max-width: 390px) {
+  .primary .control-content { padding-inline: 19px; }
+}

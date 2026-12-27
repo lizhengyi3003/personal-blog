@@ -6,6 +6,13 @@ async (page) => {
   const check = (condition, reason) => {
     if (!condition) throw new Error(reason);
   };
+  const sliderAligned = () => page.locator('.theme-switch').evaluate(group => {
+    const selected = group.querySelectorAll('[aria-pressed="true"]');
+    if (selected.length !== 1 || selected[0].dataset.themeToggle !== document.documentElement.dataset.theme) return false;
+    const indicator = group.querySelector('.theme-slider').getBoundingClientRect();
+    const bounds = selected[0].getBoundingClientRect();
+    return ['left', 'top', 'width', 'height'].every(k => Math.abs(indicator[k] - bounds[k]) < 1);
+  });
 
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'no-preference' });
   await page.goto(root + '/');
@@ -36,16 +43,42 @@ async (page) => {
       }
     });
     await page.reload();
-    for (const width of [1280, 390]) {
-      await page.setViewportSize({ width, height: 844 });
+    for (const width of [1280, 873, 390, 320]) {
+      await page.setViewportSize({ width, height: width === 873 ? 889 : 844 });
+      for (const selector of ['.primary', '.inline-link', '.theme-switch button']) {
+        const control = page.locator(selector).first();
+        const original = await control.boundingBox();
+        await control.hover();
+        await page.waitForFunction(selector =>
+          Number(getComputedStyle(document.querySelector(selector + ' .control-content')).scale) > 1,
+          selector, { timeout: 1500 });
+        await page.mouse.down();
+        try {
+          check(await control.locator('.control-content').evaluate(el => Number(getComputedStyle(el).scale) < 1),
+            'Missing press feedback on ' + selector);
+          const pressed = await control.boundingBox();
+          check(pressed.width === original.width && pressed.height === original.height,
+            'Press changed the hit area of ' + selector);
+          await page.mouse.move(1, 1);
+        } finally {
+          await page.mouse.up();
+        }
+      }
       for (const [theme, label] of [['dark', '黑暗模式'], ['light', '白天模式']]) {
+        check(await sliderAligned(), 'Initial slider position is incorrect');
         const bounds = await button(label).boundingBox();
-        const position = { x: 9, y: 12 };
+        check(bounds.width >= 44 && bounds.height >= 44, 'Theme button too small at ' + width + 'px');
+        // Press at opposite outer corners and release at the same position.
+        const position = { x: theme === 'dark' ? bounds.width - 2 : 2, y: 2 };
         const origin = { x: bounds.x + position.x, y: bounds.y + position.y };
-        await button(label).click({ position });
+        await button(label).click({ position, delay: 80, timeout: 3000 });
         await page.waitForFunction(() => {
           const waves = document.getAnimations().filter(a => a.animationName === 'theme-wave');
           if (waves.length !== 2) return false;
+          const slide = document.querySelector('.theme-slider').getAnimations()
+            .find(a => a.transitionProperty === 'transform');
+          if (!slide) return false;
+          slide.pause();
           waves.forEach(a => a.pause());
           return true;
         }, null, { timeout: 3000 });
@@ -53,6 +86,18 @@ async (page) => {
         const frames = await page.evaluate(async (origin) => {
           const waves = document.getAnimations().filter(a => a.animationName === 'theme-wave');
           const read = pseudo => getComputedStyle(document.documentElement, pseudo);
+          const slider = document.querySelector('.theme-slider');
+          const slide = slider.getAnimations().find(a => a.transitionProperty === 'transform');
+          const [first, middle, last] = [0, .4, 1].map(t => {
+            slide.currentTime = t * slide.effect.getTiming().duration;
+            return slider.getBoundingClientRect().left;
+          });
+          const direction = document.documentElement.dataset.theme === 'dark' ? 1 : -1;
+          if ((middle - first) * direction <= 0 || (last - middle) * direction <= 0 ||
+              read('::view-transition-old(theme-switch)').display !== 'none') {
+            throw new Error('Theme slider jumped or retained a frozen selection');
+          }
+          slide.play();
           const art = document.querySelector('.airship');
           const box = art.getBoundingClientRect();
           const motion = art.getAnimations({ subtree: true }).filter(a => a instanceof CSSAnimation);
@@ -112,6 +157,7 @@ async (page) => {
         check(await page.evaluate(() => !document.documentElement.hasAttribute('data-theme-transition')),
           'Transition marker was not cleared');
         check(await button(label).getAttribute('aria-pressed') === 'true', 'Wrong selected button');
+        check(await sliderAligned(), 'Slider missed the selected button');
         await page.reload();
         check(await page.locator('html').getAttribute('data-theme') === theme, 'Theme lost on reload');
         check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Horizontal overflow');
@@ -120,6 +166,9 @@ async (page) => {
     await button('黑暗模式').press('Enter');
     await page.waitForFunction(() => document.getAnimations().some(a => a.animationName === 'theme-wave'));
     const keyboardOrigin = await button('黑暗模式').evaluate(element => {
+      if (!element.matches(':focus-visible') || getComputedStyle(element, '::after').opacity !== '1') {
+        throw new Error('Missing keyboard focus ring');
+      }
       const bounds = element.getBoundingClientRect();
       const style = document.documentElement.style;
       return Math.abs(parseFloat(style.getPropertyValue('--theme-origin-x')) - bounds.left - bounds.width / 2) < 1 &&
@@ -130,11 +179,24 @@ async (page) => {
     await button('白天模式').press('Space');
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'light' &&
       !document.getAnimations().some(a => a.animationName === 'theme-wave'));
+
+    // Reverse a moving slider and ensure the last click wins, including storage.
+    await button('黑暗模式').click();
+    await page.waitForFunction(() => document.querySelector('.theme-slider').getAnimations()
+      .some(a => a.transitionProperty === 'transform' && a.currentTime > 0), null, { timeout: 3000 });
+    await button('白天模式').click();
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-theme-transition') &&
+      !document.querySelector('.theme-slider').getAnimations().length, null, { timeout: 3000 });
+    check(await sliderAligned() && await page.evaluate(() => document.documentElement.dataset.theme === 'light' &&
+      localStorage.getItem('feichuan-theme') === 'light'), 'Interrupted switch lost the last selection');
+
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await button('黑暗模式').press('Enter');
     check(await page.evaluate(() => document.documentElement.dataset.theme === 'dark' &&
       !document.getAnimations().some(a => a.animationName === 'theme-wave') &&
+      !document.querySelector('.theme-switch').getAnimations({ subtree: true }).length &&
       !document.querySelector('.airship').getAnimations({ subtree: true }).length), 'Reduced motion failed');
+    check(await sliderAligned(), 'Reduced motion left the slider behind');
     await page.getByRole('link', { name: '随笔', exact: true }).click();
     await page.waitForURL(root + '/blog/');
     check(await button('黑暗模式').getAttribute('aria-pressed') === 'true', 'Theme lost on navigation');
@@ -202,7 +264,7 @@ async (page) => {
         await context.close();
       }
     }
-    return 'Passed: two full orbits, live airship and sun/moon morph in both directions, desktop and mobile, click and keyboard origins, persistence, reduced motion, cross-tab sync and restricted storage';
+    return 'Passed: control scaling, slider in both directions, rapid reversal, two orbits, live airship and sun/moon morph, desktop and mobile, click and keyboard origins, persistence, reduced motion, cross-tab sync and restricted storage';
   } finally {
     await page.evaluate(value => value === null
       ? localStorage.removeItem('feichuan-theme')
